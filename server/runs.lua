@@ -1,6 +1,6 @@
 -- The vans: materials to the plant and goods to the desks. The server makes the van, checks where it is, and hands over what is in it.
 -- One van at a time; anybody of the team can drive it. A loaded van can be robbed.
-local core, inv, fail, R = W.core, W.inv, W.fail, Config.Run
+local core, fail, R = W.core, W.fail, Config.Run
 local run, last, nextId = nil, {}, 0
 
 local function remove(ent) if ent and DoesEntityExist(ent) then DeleteEntity(ent) end end
@@ -173,7 +173,7 @@ W.on('runCancel', function(src)
     local cid, err = W.mine(src)
     if not cid then return fail(err) end
     if not run then return fail('err_no_run') end
-    if run.kind == 'load' and run.stage ~= 'go' and (robbing(run) or run.robbed or DoesEntityExist(run.van) and W.flat(GetEntityCoords(run.van), Places.yard) > R.HomeRadius) then return fail('err_run_far') end
+    if run.kind == 'load' and (robbing(run) or run.robbed or DoesEntityExist(run.van) and W.flat(GetEntityCoords(run.van), Places.yard) > R.HomeRadius) then return fail('err_run_far') end
     W.endRun('run_cancelled')
     return { ok = true }
 end)
@@ -229,7 +229,7 @@ W.on('deliver', function(src, id)
     end
     if r.kind == 'fetch' then
         local d, F = W.d, Config.Materials.fetch
-        local metal, powder = math.min(F.metal, W.roomFor('metal') - d.metal), math.min(F.powder, W.roomFor('powder') - d.powder)
+        local metal, powder = math.max(0, math.min(F.metal, W.roomFor('metal') - d.metal)), math.max(0, math.min(F.powder, W.roomFor('powder') - d.powder))
         W.endRun()
         d.metal, d.powder = d.metal + metal, d.powder + powder
         W.save()
@@ -373,10 +373,12 @@ local function tick(r, now)
         r.driver = ped
         local src = playerOf(ped)
         local mine = src and W.role(core:GetCitizenId(src))
-        if mine and r.stage == 'go' then
+        -- A loaded van is on the road whoever drives it off, so a thief can be the first.
+        if r.stage == 'go' and (mine or src and r.kind == 'load') then
             r.stage, r.drivenAt, r.from = 'drive', now, GetEntityCoords(r.van)
             sendAll()
-        elseif src and not mine and not W.blocked(src) and r.kind == 'load' and (not r.stolenAt or now - r.stolenAt > 60) then
+        end
+        if src and not mine and not W.blocked(src) and r.kind == 'load' and (not r.stolenAt or now - r.stolenAt > 60) then
             r.stolenAt = now
             alert(r, 'alert_stolen')
         end

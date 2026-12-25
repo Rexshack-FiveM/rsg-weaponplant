@@ -181,7 +181,7 @@ function C.work(kind, item)
     end)
 end
 
--- van: the loaded van the player stands behind. still(): it has not moved.
+-- Robbing the loaded van the player stands behind. still(): it has not moved.
 function C.rob(still)
     guarded(function()
         local res = C.request('rob')

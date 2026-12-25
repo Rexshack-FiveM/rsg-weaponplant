@@ -62,6 +62,15 @@ See DOCS.md for details.
 Uses the shared webhook system of rsg-core, channel `weaponplant`. Set `set rsg_webhook_weaponplant "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: buying, selling, upgrades and team (`Config.LogOwner`), the safe and orders (`Config.LogMoney`), weapons made (`Config.LogMade`), sales and police orders (`Config.LogSales`), vans sent, delivered, robbed and wrecked (`Config.LogRuns`), licences (`Config.LogLicence`) and the staff command (`Config.LogAdmin`).
 
+## 1.1.0: import and export company
+The team can order metal and powder from the player owned import and export company (rsg-importexport) with their phone, paid from the safe of the plant. New server exports for that resource only: `SupplyInfo`, `SupplyPay`, `SupplyBack` and `SupplyArrive`.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
+
+## 1.1.1: fixes
+- A loaded van that is stolen from the yard before anybody of the team drove it can now be opened by the thieves, and the team can no longer call it off from a distance.
+- The daily limits stay counted when the plant is sold or taken back.
+- Everybody's map is updated when the plant loses its owner.
+- The page keeps the keyboard focus on the − and + buttons.

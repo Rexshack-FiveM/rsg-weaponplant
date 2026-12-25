@@ -99,7 +99,6 @@ local function drop(list, k)
     list[k] = nil
 end
 
-
 RegisterNetEvent('rsg-weaponplant:client:mine', function(m)
     C.role, C.owned = m.role, m.owned
     for _, k in ipairs({ 'plant', 'sale', 'desk' }) do drop(blips, k) end

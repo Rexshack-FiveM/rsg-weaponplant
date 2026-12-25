@@ -164,4 +164,3 @@ W.on('workDone', function(src)
     W.sync()
     return { ok = true }
 end)
-W.dropWork = function(src) jobs[src] = nil end

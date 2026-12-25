@@ -211,6 +211,41 @@ W.on('scrap', function(src)
     return { ok = true, msg = 'melted', args = { n * S.each, n } }
 end)
 
+---------------------------------------------------------------- the import and export company (rsg-importexport)
+local function supplier(key) return W.ready and key == 'plant' and GetInvokingResource() == 'rsg-importexport' and W.owned() end
+-- cid: may this character order for the plant? what: 'metal' or 'powder', room is how much still fits.
+exports('SupplyInfo', function(key, cid, what)
+    if not supplier(key) then return nil end
+    local d, room = W.d, 0
+    if what == 'metal' or what == 'powder' then room = math.max(0, W.roomFor(what) - d[what] - (d.order and d.order[what] or 0)) end
+    return { label = L('plant_name'), can = W.role(cid) ~= nil, safe = d.safe, room = room }
+end)
+exports('SupplyPay', function(key, cid, amount)
+    amount = W.int(amount, 1, 10000000)
+    if not supplier(key) or not W.role(cid) or not amount or W.d.safe < amount then return false end
+    W.d.safe = W.d.safe - amount
+    W.save()
+    W.note(L('supplier'), 'order', nil, amount)
+    return true
+end)
+-- false: nobody has the plant any more.
+exports('SupplyBack', function(key, amount)
+    amount = W.int(amount, 1, 10000000)
+    if not W.ready or key ~= 'plant' or GetInvokingResource() ~= 'rsg-importexport' or not amount then return nil end
+    if not W.owned() then return false end
+    W.d.safe = W.d.safe + amount
+    W.save()
+    return true
+end)
+exports('SupplyArrive', function(key, what, n)
+    n = W.int(n, 1, 1000)
+    if not supplier(key) or what ~= 'metal' and what ~= 'powder' or not n then return false end
+    W.d[what] = W.d[what] + n
+    changed()
+    W.tell('order_arrived', 'success')
+    return true
+end)
+
 ---------------------------------------------------------------- the team
 W.on('nearby', function(src)
     if not mine(src, 'owner') then return fail('err_access') end

@@ -232,6 +232,7 @@ function draw() {
   const close = t('ui_close')
   const scroll = app.querySelector('.view')?.scrollTop || 0
   const focus = document.activeElement?.dataset?.field
+  const label = document.activeElement?.getAttribute?.('aria-label')
   const tabs = d.mode === 'plant' && d.role ? Object.keys(TABS).filter((k) => k !== 'manage' || d.role === 'owner') : null
   app.replaceChildren(
     h('div', { class: 'head' }, h('div', { class: 'logo' }, icon(picture)), h('h1', {}, t(title), d.mode === 'plant' && d.role ? h('small', {}, t('ui_level', d.level)) : null), h('button', { class: 'x', title: close, 'aria-label': close, onclick: () => post('close') }, icon('close'))),
@@ -239,6 +240,7 @@ function draw() {
     h('div', { class: 'view' }, body(d)))
   app.querySelector('.view').scrollTop = scroll
   if (focus) app.querySelector(`[data-field="${focus}"]`)?.focus()
+  else if (label) [...app.querySelectorAll('[aria-label]')].find((el) => el.getAttribute('aria-label') === label)?.focus()
 }
 
 function drawHud() {
