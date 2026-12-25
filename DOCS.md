@@ -1,0 +1,91 @@
+# rsg-weaponplant documentation
+
+For FiveM for GTA V Enhanced. Not tested on a live server.
+
+## Overview
+`server/main.lua` keeps the state and shared helpers, `plant.lua` the owner's page, `work.lua` the room and the machines, `depots.lua` licences, sales, police and the register, `runs.lua` the vans and robberies. The client only shows and asks.
+
+## Where it comes from
+The door, the yard, the machines, the worker spots, the laptop and the crates are from the game's bunker script (`am_mp_bunker`), as are the machine animations. The desks and drop points were chosen for this resource. The machines are placed by this resource, unless the game already shows one there.
+
+## Money
+| What | Reason in the ledger |
+|---|---|
+| Buying the plant, state supplies at the desks | `shop:weaponplant` |
+| Upgrades | `service:weaponplant_upgrade` |
+| Weapon licence | `service:weapon_licence` |
+| Materials, from the safe | `shop:weaponplant_materials` |
+| Sales to licence holders and hunters: buyer to safe, after sales tax | `transfer:weaponplant` |
+| Safe and wages | `transfer:weaponplant_safe`, `transfer:weaponplant_wage` |
+| Police orders, from the city treasury | `business:weaponplant_police` |
+| What officers pay, to the treasury | `fee:armory` |
+| Buyer at the docks | `business:weaponplant` |
+
+Without enough money in the treasury the police only get what the city can pay; the rest goes back to the plant. Selling the plant gives back half of the price and the safe; stock, parts and upgrades are lost.
+
+## Vans
+One van at a time: 20 minutes between two vans with materials, 5 minutes between two loads. Up to 12 weapons or boxes. A load can be called back while the van is near the plant. A wrecked van loses its load. After 45 minutes, or when nobody of the team has been online for 3 minutes, the load goes back to the plant, also after a restart.
+
+## Robbery
+Anybody except the team, police and medics. One officer has to be on duty (`Config.Robbery.officers`). 25 seconds for up to 3 weapons or boxes, as often as they like until it is empty. The armoured van doubles the time and lets the police and the team follow it for 3 minutes. Stolen weapons are in the register as stolen, without a name.
+
+## Item weights
+| Item | Name | Weight |
+|---|---|---|
+| `weapon_snspistol` | SNS pistol | 600 g |
+| `weapon_vintagepistol` | Vintage pistol | 850 g |
+| `weapon_combatpistol` | Combat pistol | 850 g |
+| `weapon_heavypistol` | Heavy pistol | 1,100 g |
+| `weapon_pistol50` | Pistol .50 | 2,000 g |
+| `weapon_revolver` | Heavy revolver | 1,600 g |
+| `weapon_dbshotgun` | Double barrel shotgun | 3,000 g |
+| `weapon_pumpshotgun` | Pump shotgun | 3,300 g |
+| `weapon_stickybomb` | Sticky bomb | 600 g |
+| `weapon_huntingrifle` | Hunting rifle | 6,500 g |
+| `weapon_microsmg` | Micro SMG | 2,700 g |
+| `weapon_smg` | SMG | 2,900 g |
+| `weapon_combatpdw` | Combat PDW | 2,700 g |
+| `weapon_combatshotgun` | Combat shotgun | 4,400 g |
+| `weapon_carbinerifle` | Carbine rifle | 3,100 g |
+| `weapon_specialcarbine` | Special carbine | 3,600 g |
+| `weapon_bullpuprifle` | Bullpup rifle | 3,300 g |
+| `weapon_compactrifle` | Compact rifle | 2,700 g |
+| `weapon_assaultrifle` | Assault rifle | 3,500 g |
+| `weapon_marksmanrifle` | Marksman rifle | 5,300 g |
+| `weapon_combatmg` | Combat MG | 7,100 g |
+| `weapon_heavysniper` | Heavy sniper | 13,500 g |
+| `ammo_9` | 9mm rounds | 12 g |
+| `ammo_45` | Large pistol rounds | 21 g |
+| `ammo_shell` | 12 gauge shells | 45 g |
+| `ammo_rifle` | 7.62 mm rounds | 25 g |
+| `ammo_556` | 5.56 mm rounds | 12 g |
+
+## Commands
+| Command | Who |
+|---|---|
+| `/weaponplant fill`, `supplies`, `release` | `rsg.admin`, or the console |
+| `/traceserial <number>` | Working as police |
+| `/plantleave` | Whoever is in the plant |
+
+## Exports (server)
+- `GetOwner()`: citizen id or nil. `GetRole(src)`: `owner`, `team` or nil.
+- `HasLicence(src)`: valid weapon licence. Reads the database, so call it from a thread.
+- `Stock('hunting', item)` and `Sell('hunting', src, item, price, account)`: for rsg-hunting only.
+- `GetTaken()`, `TakeBack(key, owner)`: for the Properties tab of rsg-admin.
+
+## Database
+`rsg_weaponplant` (one row), `rsg_weaponplant_team`, `rsg_weaponplant_log` (30 days), `rsg_weaponplant_licences`, `rsg_weaponplant_serials`. Created on start (`Config.AutoDatabase`).
+
+## Security
+The server checks place, role, job, price, stock and time for every request, one request at a time for each player. A delivery that is faster than `Config.Run.MaxSpeed` is refused and reported to rsg-anticheat.
+
+## To check in game
+The entry and exit spots, how the player stands at the machines, whether the machines are there once and not twice, the crates, the weapon desk and the police desk, the drop points, the van's rear doors, and every weapon model with its ammunition.
+
+## Discord log
+Uses the shared webhook system of rsg-core, channel `weaponplant`. Set `set rsg_webhook_weaponplant "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
+Logged: buying, selling, upgrades and team (`Config.LogOwner`), the safe and orders (`Config.LogMoney`), weapons made (`Config.LogMade`), sales and police orders (`Config.LogSales`), vans sent, delivered, robbed and wrecked (`Config.LogRuns`), licences (`Config.LogLicence`) and the staff command (`Config.LogAdmin`).
+
+## Support
+- https://buymeacoffee.com/rexshack
+- https://rexshack.tebex.store

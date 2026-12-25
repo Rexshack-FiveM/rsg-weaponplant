@@ -1,0 +1,67 @@
+# rsg-weaponplant
+
+> **For FiveM for GTA V Enhanced only.** Not tested on a live server.
+
+One player owns the only weapons plant of the server and makes every weapon that the gun shops do not sell. The plant is the game's own bunker in the Grand Senora Desert (849.6, 3021.7), so no map has to be added.
+
+- **Gun shops** (rsg-inventory) sell the pistol, 9mm rounds and nothing else that shoots.
+- **The plant** costs $350,000. The owner can add 6 employees and pay them for each weapon made and each van brought in.
+- **Materials:** metal and powder are ordered (paid from the safe), fetched with a van, or melted from scrap metal, such as the scrap from the chop shop.
+- **Work:** the lathe, mill and drill make barrels, frames and mechanisms. Weapons are put together at the assembly bench. Every weapon has its own recipe, a plant level and a daily limit, and can be switched off (`enabled = false` in `Config.Goods`).
+- **Deliveries by van** to the weapon desk in the Ammu-Nation at Pillbox Hill, the police armory, the hunting camp, and a buyer at the docks who wants a few weapons each day.
+- **Robbery:** a loaded van that stands still without a driver can be broken open. That is how heavy weapons reach criminals. The police and the team are told and see it on the map.
+- **Weapon licence:** $1,500 for 30 days at the weapon desk, not for people who are wanted. Licence holders can buy 2 weapons and 8 boxes of ammunition a day.
+- **Serial numbers:** every weapon is registered to its buyer, also pistols from the gun shops. Officers trace a number at the armory desk or with `/traceserial`, and can take the licence away.
+- **State supplies:** while nobody owns the plant, or a desk got nothing for 7 days, it sells a small number each day, so nothing in the framework gets stuck without an owner.
+
+## What it makes
+| Weapon | For | Level | A day | Parts | Price |
+|---|---|---|---|---|---|
+| SNS pistol | Licence holders | 1 | 8 | 1 barrel, 1 frame, 2 mechanisms | $900 |
+| Vintage pistol | Licence holders | 1 | 6 | 1 barrel, 1 frame, 3 mechanisms | $1,500 |
+| Combat pistol | Licence holders | 1 | 6 | 1 barrel, 1 frame, 3 mechanisms | $1,800 |
+| Heavy pistol | Licence holders | 1 | 5 | 1 barrel, 2 frame, 3 mechanisms | $2,500 |
+| Pistol .50 | Licence holders | 2 | 3 | 2 barrel, 2 frame, 4 mechanisms | $3,500 |
+| Heavy revolver | Licence holders | 2 | 3 | 2 barrel, 2 frame, 5 mechanisms | $3,800 |
+| Double barrel shotgun | Licence holders | 2 | 3 | 3 barrel, 2 frame, 3 mechanisms | $4,000 |
+| Pump shotgun | Licence holders | 2 | 3 | 2 barrel, 3 frame, 5 mechanisms | $4,500 |
+| Sticky bomb | Licence holders | 2 | 6 | 1 mechanisms, 1 metal, 8 powder | $350 |
+| Hunting rifle | Hunting camp | 1 | 6 | 3 barrel, 2 frame, 4 mechanisms | $2,500 |
+| Micro SMG | Police, export | 2 | 4 | 1 barrel, 2 frame, 5 mechanisms | $3,800 |
+| SMG | Police, export | 2 | 4 | 2 barrel, 2 frame, 6 mechanisms | $4,500 |
+| Combat PDW | Police, export | 2 | 3 | 2 barrel, 3 frame, 6 mechanisms | $5,000 |
+| Combat shotgun | Police, export | 3 | 3 | 3 barrel, 3 frame, 8 mechanisms | $6,500 |
+| Carbine rifle | Police, export | 3 | 3 | 3 barrel, 4 frame, 8 mechanisms | $6,500 |
+| Special carbine | Police, export | 3 | 2 | 3 barrel, 4 frame, 9 mechanisms | $7,000 |
+| Bullpup rifle | Police, export | 3 | 2 | 3 barrel, 4 frame, 9 mechanisms | $7,000 |
+| Compact rifle | Police, export | 3 | 2 | 2 barrel, 4 frame, 8 mechanisms | $6,000 |
+| Assault rifle | Police, export | 3 | 2 | 3 barrel, 4 frame, 8 mechanisms | $6,800 |
+| Marksman rifle | Police, export | 3 | 1 | 4 barrel, 4 frame, 10 mechanisms | $9,000 |
+| Combat MG (switched off) | Police, export | 3 | 1 | 5 barrel, 6 frame, 14 mechanisms | $14,000 |
+| Heavy sniper (switched off) | Police, export | 3 | 1 | 6 barrel, 6 frame, 14 mechanisms | $16,000 |
+| 9mm rounds ×50 | Licence holders, police | 1 | 20 | 1 metal, 3 powder | $200 |
+| Large pistol rounds ×30 | Licence holders, police | 1 | 20 | 1 metal, 3 powder | $210 |
+| 12 gauge shells ×20 | Licence holders, police | 2 | 15 | 1 metal, 4 powder | $200 |
+| 7.62 mm rounds ×30 | Licence holders, police | 1 | 15 | 1 metal, 4 powder | $240 |
+| 5.56 mm rounds ×30 | Police | 3 | 15 | 1 metal, 4 powder | $240 |
+
+Prices are before rsg-economy's multipliers and sales tax. The city pays half of the price for police orders, and officers pay 10% for what they take. The buyer at the docks pays 35%.
+
+## Install
+1. Requires rsg-core 2.19.0, rsg-inventory 2.15.0 and oxmysql. rsg-ipl loads the room. rsg-economy, rsg-police, rsg-hunting (1.1.0), rsg-reputation (1.2.22), rsg-admin (1.12.0), rsg-target, rsg-fuel and rsg-anticheat are used when they run.
+2. Add `ensure rsg-weaponplant` to server.cfg after rsg-inventory.
+3. Tables and new items are added by themselves. By hand: `sql/rsg-weaponplant.sql`, and `sql/add-weapon-plant.sql` in rsg-inventory.
+
+Settings: `shared/config.lua`, places: `shared/places.lua`. Language: `setr rsg_locale "en"` (en, de, el, es, fr, ja, nl, pl, pt-br, ro). Item names come from rsg-inventory.
+
+To try it (permission `rsg.admin`): buy the plant, then `/weaponplant fill` fills materials and parts, `/weaponplant supplies` only materials, `/weaponplant release` takes the plant away from its owner. `/plantleave` brings you outside when the door does not work.
+
+See DOCS.md for details.
+
+## Discord log
+Uses the shared webhook system of rsg-core, channel `weaponplant`. Set `set rsg_webhook_weaponplant "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
+Logged: buying, selling, upgrades and team (`Config.LogOwner`), the safe and orders (`Config.LogMoney`), weapons made (`Config.LogMade`), sales and police orders (`Config.LogSales`), vans sent, delivered, robbed and wrecked (`Config.LogRuns`), licences (`Config.LogLicence`) and the staff command (`Config.LogAdmin`).
+
+## Support
+- https://buymeacoffee.com/rexshack
+- https://rexshack.tebex.store
