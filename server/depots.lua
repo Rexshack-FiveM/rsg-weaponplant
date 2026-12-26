@@ -120,7 +120,7 @@ W.on('licence', function(src, shown)
     if not core:RemoveMoney(src, 'bank', cost, 'service:weapon_licence') then return fail('err_bank') end
     local ok = pcall(MySQL.query.await, 'INSERT INTO rsg_weaponplant_licences (citizenid, name, expires) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), expires = VALUES(expires)', { cid, W.nameOf(src), till })
     if not ok then
-        core:AddMoney(src, 'bank', cost, 'refund:weapon_licence')
+        core:PayCharacter(cid, 'bank', cost, 'refund:weapon_licence')
         return fail('err_generic')
     end
     Economy.Collect(cost, 'sales tax: weapon licence')

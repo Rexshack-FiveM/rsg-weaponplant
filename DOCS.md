@@ -98,3 +98,7 @@ The team can order metal and powder from the player owned import and export comp
 - The daily limits stay counted when the plant is sold or taken back.
 - Everybody's map is updated when the plant loses its owner.
 - The page keeps the keyboard focus on the − and + buttons.
+
+## 1.1.2: fixes
+- The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
+- Unused styles are gone.
