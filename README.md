@@ -78,3 +78,6 @@ The team can order metal and powder from the player owned import and export comp
 ## 1.1.2: fixes
 - The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
 - Unused styles are gone.
+
+## 1.2.0: several boxes at once
+Ammunition has a − and + at the sales desk and in the police armory, so several boxes can be bought in one go. It goes no higher than the stock, and at the sales desk no higher than what the player may still buy that day (`Config.Licence.buyLimit.ammo`). Weapons are still bought one at a time, each with its own serial number. A purchase of several boxes is one line in the history and in the Discord log.

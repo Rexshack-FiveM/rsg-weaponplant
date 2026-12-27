@@ -39,11 +39,11 @@ RegisterNUICallback('page', function(_, cb) cb(isOpen and Callback.await(mode) o
 
 local ASKS = { buy = { 'price' }, sell = { 'price' }, withdraw = { 'amount' }, deposit = { 'amount' }, wage = { 'amount' }, upgrade = { 'name', 'price' },
     order = { 'price' }, scrap = {}, nearby = {}, hire = { 'target' }, fire = { 'cid' }, fetch = {}, load = { 'dest', 'goods' }, runCancel = {},
-    licence = { 'price' }, storeBuy = { 'item', 'price' }, policeOrder = { 'item' }, policeTake = { 'item', 'price' }, trace = { 'serial' }, revoke = { 'serial' } }
+    licence = { 'price' }, storeBuy = { 'item', 'price', 'count' }, policeOrder = { 'item' }, policeTake = { 'item', 'price', 'count' }, trace = { 'serial' }, revoke = { 'serial' } }
 for name, fields in pairs(ASKS) do
     RegisterNUICallback(name, function(data, cb)
         if not isOpen or type(data) ~= 'table' then return cb(GENERIC) end
-        local res = Callback.await(name, data[fields[1]], data[fields[2]]) or GENERIC
+        local res = Callback.await(name, data[fields[1]], data[fields[2]], data[fields[3]]) or GENERIC
         cb(res)
         if res.ok and res.close then
             C.closePage()

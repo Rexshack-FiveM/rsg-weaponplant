@@ -15,15 +15,24 @@ local function imported(name, g)
     return math.max(0, (g.import or 0) - (W.day('import_' .. name)[g.item] or 0))
 end
 local function available(name, g) return (W.d.depots[name][g.item] or 0) + imported(name, g) end
--- Takes one away. Returns 'plant' or 'state', or nil when there is none.
-local function takeOne(name, g)
-    local stock = W.d.depots[name]
-    if (stock[g.item] or 0) > 0 then W.add(stock, g.item, -1) return 'plant' end
-    if imported(name, g) > 0 then W.add(W.day('import_' .. name), g.item, 1) return 'state' end
+-- Takes n away, those of the plant first. Returns how many came from the plant and how many from the state, or nil when there are not enough.
+local function take(name, g, n)
+    if available(name, g) < n then return end
+    local plant = math.min(n, W.d.depots[name][g.item] or 0)
+    if plant > 0 then W.add(W.d.depots[name], g.item, -plant) end
+    if n > plant then W.add(W.day('import_' .. name), g.item, n - plant) end
+    return plant, n - plant
 end
-local function putBack(name, g, from)
-    if from == 'plant' then W.add(W.d.depots[name], g.item, 1) else W.add(W.day('import_' .. name), g.item, -1) end
+local function putBack(name, g, plant, state)
+    if plant > 0 then W.add(W.d.depots[name], g.item, plant) end
+    if state > 0 then W.add(W.day('import_' .. name), g.item, -state) end
 end
+-- How many boxes the page asks for. Weapons go one at a time: each has its own serial number.
+local function boxes(g, n)
+    if n == nil then return 1 end
+    return W.int(n, 1, g.class == 'ammo' and 100 or 1)
+end
+local function several(g, n) return W.label(g.item) .. (g.count and ' ×' .. g.count * n or '') end
 
 ---------------------------------------------------------------- the register
 local function serial(prefix)
@@ -37,9 +46,9 @@ local function register(code, item, kind, cid, name)
         { code, item, kind, cid or '', name or '', os.time() })
 end
 local function numbered(g) local def = inv:Items(g.item) return def and def.weapon and not def.weapon.throwable end
--- Gives one weapon or box to a player. Returns true, or nil when it does not fit.
-function W.give(src, g, kind)
-    local n = g.count or 1
+-- Gives one weapon, or some boxes, to a player. Returns true, or nil when it does not fit.
+function W.give(src, g, kind, some)
+    local n = (g.count or 1) * (some or 1)
     if not inv:CanCarryItem(src, g.item, n) then return end
     if not numbered(g) then return inv:AddItem(src, g.item, n) and true or nil end
     local code = serial(kind == 'police' and 'POL' or nil)
@@ -128,48 +137,63 @@ W.on('licence', function(src, shown)
     return { ok = true, msg = 'licence_bought', args = { math.ceil((till - now) / 86400) } }
 end)
 
--- Sells one weapon or box from a desk. Returns true, or nil and an error key.
-local function sell(src, name, g, cost, account, kind)
-    if not inv:CanCarryItem(src, g.item, g.count or 1) then return nil, 'err_space' end
-    local from = takeOne(name, g)
-    if not from then return nil, 'err_stock' end
-    local plant = from == 'plant' and W.owned()
+-- Sells one weapon, or n boxes, from a desk. each is the price of one. Returns true, or nil and an error key.
+local function sell(src, name, g, each, account, kind, n)
+    n = n or 1
+    if not inv:CanCarryItem(src, g.item, (g.count or 1) * n) then return nil, 'err_space' end
+    local made, state = take(name, g, n)
+    if not made then return nil, 'err_stock' end
     local owner = W.owner
-    if not core:RemoveMoney(src, account, cost, plant and 'transfer:weaponplant' or 'shop:weaponplant') then
-        putBack(name, g, from)
+    -- What the plant made is paid to its owner, the rest leaves the economy. So there can be two payments.
+    local toPlant = W.owned() and each * made or 0
+    local toState = each * n - toPlant
+    local function back()
+        putBack(name, g, made, state)
         return nil, account == 'bank' and 'err_bank' or 'err_cash'
     end
-    local done, code = W.give(src, g, kind)
+    if toPlant > 0 and not core:RemoveMoney(src, account, toPlant, 'transfer:weaponplant') then return back() end
+    if toState > 0 and not core:RemoveMoney(src, account, toState, 'shop:weaponplant') then
+        if toPlant > 0 then core:AddMoney(src, account, toPlant, 'transfer:weaponplant_back') end
+        return back()
+    end
+    local done, code = W.give(src, g, kind, n)
     if not done then
-        putBack(name, g, from)
-        core:AddMoney(src, account, cost, plant and 'transfer:weaponplant_back' or 'refund:weaponplant')
+        putBack(name, g, made, state)
+        if toPlant > 0 then core:AddMoney(src, account, toPlant, 'transfer:weaponplant_back') end
+        if toState > 0 then core:AddMoney(src, account, toState, 'refund:weaponplant') end
         return nil, 'err_space'
     end
-    local tax = Economy.Collect(cost, 'sales tax: weapons')
-    Economy.Demand(g.item, 1)
-    if plant and W.owner == owner then
-        W.d.safe = W.d.safe + cost - tax
-        W.note('', 'sale', g.item, cost - tax)
+    if toState > 0 then Economy.Collect(toState, 'sales tax: weapons') end
+    if toPlant > 0 then
+        local net = toPlant - Economy.Collect(toPlant, 'sales tax: weapons')
+        if W.owner == owner then
+            W.d.safe = W.d.safe + net
+            W.note('', 'sale', g.item, net)
+        end
     end
+    Economy.Demand(g.item, n)
     W.save()
-    W.log(Config.LogSales, 'sale', src, 'Weapon or ammunition sold', 'info', { { name = 'Item', value = g.item }, { name = 'Price', value = '$' .. cost }, { name = 'Serial', value = code or '-' }, { name = 'Made by', value = from } })
+    W.log(Config.LogSales, 'sale', src, 'Weapon or ammunition sold', 'info', { { name = 'Item', value = g.count and several(g, n) or g.item }, { name = 'Price', value = '$' .. each * n }, { name = 'Serial', value = code or '-' },
+        { name = 'Made by', value = made == n and 'plant' or made == 0 and 'state' or ('plant %d, state %d'):format(made, state) } })
     return true
 end
 
-W.on('storeBuy', function(src, item, shown)
+W.on('storeBuy', function(src, item, shown, n)
     local cid, err = atDesk(src, 'store')
     if not cid then return fail(err) end
     local g = type(item) == 'string' and W.goods[item]
     if not g or not W.sells('store', g) then return fail('err_generic') end
+    n = boxes(g, n)
+    if not n then return fail('err_amount') end
     if licenceOf(cid) <= os.time() then return fail('err_licence') end
-    if bought(cid, g) >= L_.buyLimit[group(g)] then return fail('err_buy_limit') end
+    if bought(cid, g) + n > L_.buyLimit[group(g)] then return fail('err_buy_limit') end
     local cost = price(g)
     if cost ~= shown then return fail('err_price') end
-    local ok, why = sell(src, 'store', g, cost, 'bank', 'sold')
+    local ok, why = sell(src, 'store', g, cost, 'bank', 'sold', n)
     if not ok then return fail(why) end
-    W.add(W.day('buys'), cid .. ':' .. group(g), 1)
+    W.add(W.day('buys'), cid .. ':' .. group(g), n)
     W.save()
-    return { ok = true, msg = 'purchased', args = { W.label(g.item) } }
+    return { ok = true, msg = 'purchased', args = { several(g, n) } }
 end)
 
 ---------------------------------------------------------------- the police
@@ -206,30 +230,33 @@ W.on('policeOrder', function(src, item)
     return { ok = true, msg = 'police_order_done', args = { W.label(g.item) } }
 end)
 
-W.on('policeTake', function(src, item, shown)
+W.on('policeTake', function(src, item, shown, n)
     local cid, err = atDesk(src, 'police')
     if not cid then return fail(err) end
     local g = type(item) == 'string' and W.goods[item]
     if not g or not W.sells('police', g) then return fail('err_generic') end
+    n = boxes(g, n)
+    if not n then return fail('err_amount') end
     local cost = officerPrice(g)
     if cost ~= shown then return fail('err_price') end
-    if not inv:CanCarryItem(src, g.item, g.count or 1) then return fail('err_space') end
-    local from = takeOne('police', g)
-    if not from then return fail('err_stock') end
+    cost = cost * n
+    if not inv:CanCarryItem(src, g.item, (g.count or 1) * n) then return fail('err_space') end
+    local made, state = take('police', g, n)
+    if not made then return fail('err_stock') end
     if not core:RemoveMoney(src, 'bank', cost, 'fee:armory') then
-        putBack('police', g, from)
+        putBack('police', g, made, state)
         return fail('err_bank')
     end
-    local done, code = W.give(src, g, 'police')
+    local done, code = W.give(src, g, 'police', n)
     if not done then
-        putBack('police', g, from)
+        putBack('police', g, made, state)
         core:AddMoney(src, 'bank', cost, 'refund:armory')
         return fail('err_space')
     end
     Economy.Deposit(cost, 'police armory')
     W.save()
-    W.log(Config.LogSales, 'police_take', src, 'Taken from the police armory', 'warn', { { name = 'Item', value = g.item }, { name = 'Serial', value = code or '-' }, { name = 'Price', value = '$' .. cost } })
-    return { ok = true, msg = 'purchased', args = { W.label(g.item) } }
+    W.log(Config.LogSales, 'police_take', src, 'Taken from the police armory', 'warn', { { name = 'Item', value = g.count and several(g, n) or g.item }, { name = 'Serial', value = code or '-' }, { name = 'Price', value = '$' .. cost } })
+    return { ok = true, msg = 'purchased', args = { several(g, n) } }
 end)
 
 local function trace(code)

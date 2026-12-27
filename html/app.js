@@ -2,7 +2,7 @@
 // It only shows what the server sends and asks for changes.
 const app = document.getElementById('app')
 const hud = document.getElementById('hud')
-const S = { labels: {}, data: null, tab: 'work', people: null, confirm: null, busy: false, fields: {}, load: {}, trace: null }
+const S = { boxes: {}, labels: {}, data: null, tab: 'work', people: null, confirm: null, busy: false, fields: {}, load: {}, trace: null }
 const huds = {}
 
 function h(tag, props, ...kids) {
@@ -66,6 +66,7 @@ async function act(name, data) {
   S.busy = false
   S.people = null
   if (res.ok) S.fields = {}
+  if (res.ok && (name === 'storeBuy' || name === 'policeTake')) S.boxes = {}
   draw()
   if (!res.ok || res.msg) toast(t(res.ok ? res.msg : res.err || 'err_generic', ...list(res.args)), res.ok)
   return res
@@ -183,13 +184,25 @@ function tabManage(d) {
 }
 
 /* the desks */
+// How many boxes to buy: only ammunition, never more than most.
+function boxes(g, most) {
+  const max = g.class === 'ammo' ? Math.max(1, Math.min(g.stock, most)) : 1
+  const n = S.boxes[g.item] = Math.max(1, Math.min(S.boxes[g.item] || 1, max))
+  const step = (key, sign, by, off) => h('button', { class: 'btn', disabled: S.busy || off, title: t(key), 'aria-label': t(key) + ' ' + g.label, onclick: () => { S.boxes[g.item] = n + by; S.confirm = null; draw() } }, sign)
+  return [n, g.class === 'ammo' ? h('div', { class: 'step' }, step('ui_less', '−', -1, n < 2), h('b', {}, String(n)), step('ui_more', '+', 1, n >= max)) : null]
+}
+const several = (g, n) => named(g.count ? { ...g, count: g.count * n } : g)
+
 function storePage(d) {
   const l = d.licence
   return [card(heading(t('ui_licence'), l.blocked ? t('err_licence_blocked', l.blocked) : l.left ? t('ui_licence_days', l.left) : t('ui_licence_none', l.days),
     l.left ? h('span', { class: 'chip good' }, t('ui_valid')) : null, sure('licence', l.left ? '' : 'go', money(l.price), t('ui_buy_sure', money(l.price)), () => act('licence', { price: l.price }), Boolean(l.blocked)))),
   h('p', { class: 'help' }, t('ui_limits', d.left.civil, d.left.ammo), d.imports ? h('small', {}, t('ui_imports')) : null),
-  card(list(d.goods).map((g) => h('div', { class: 'row' }, h('div', { class: g.stock ? 'name' : 'name off' }, named(g), h('small', {}, g.stock ? t('ui_in_stock', g.stock) : t('err_stock'))),
-    sure('b_' + g.item, 'go', money(g.price), t('ui_buy_sure', money(g.price)), () => act('storeBuy', { item: g.item, price: g.price }), !g.stock || !l.left || d.left[g.class === 'ammo' ? 'ammo' : 'civil'] < 1))))]
+  card(list(d.goods).map((g) => {
+    const left = d.left[g.class === 'ammo' ? 'ammo' : 'civil'], [n, picker] = boxes(g, left)
+    return h('div', { class: 'row' }, h('div', { class: g.stock ? 'name' : 'name off' }, several(g, n), h('small', {}, g.stock ? t('ui_in_stock', g.stock) : t('err_stock'))), picker,
+      sure('b_' + g.item, 'go', money(g.price * n), t('ui_buy_sure', money(g.price * n)), () => act('storeBuy', { item: g.item, price: g.price, count: n }), !g.stock || !l.left || left < 1))
+  }))]
 }
 
 async function trace() {
@@ -204,9 +217,9 @@ async function trace() {
 function policePage(d) {
   const r = S.trace
   return [h('p', { class: 'help' }, d.owned ? t('ui_police_help', d.left.guns, d.left.boxes) : t('ui_police_unowned'), d.imports ? h('small', {}, t('ui_imports')) : null),
-    card(list(d.goods).map((g) => h('div', { class: 'row' }, h('div', { class: g.stock ? 'name' : 'name off' }, named(g), h('small', {}, t('ui_police_row', g.stock, g.ordered)), d.owned && !g.can ? h('small', { class: 'warn' }, t('err_level')) : null),
+    card(list(d.goods).map((g) => { const [n, picker] = boxes(g, g.stock); return h('div', { class: 'row' }, h('div', { class: g.stock ? 'name' : 'name off' }, several(g, n), h('small', {}, t('ui_police_row', g.stock, g.ordered)), d.owned && !g.can ? h('small', { class: 'warn' }, t('err_level')) : null),
       d.canOrder ? button('', t('ui_order_one'), () => act('policeOrder', { item: g.item }), !g.can || d.left[g.class === 'ammo' ? 'boxes' : 'guns'] < 1) : null,
-      sure('t_' + g.item, 'go', t('ui_take', money(g.price)), t('ui_sure'), () => act('policeTake', { item: g.item, price: g.price }), !g.stock)))),
+      picker, sure('t_' + g.item, 'go', t('ui_take', money(g.price * n)), t('ui_sure'), () => act('policeTake', { item: g.item, price: g.price, count: n }), !g.stock)) })),
     h('h2', {}, t('ui_trace')),
     card(h('small', {}, t('ui_trace_help')), h('div', { class: 'acts' }, field('serial', t('ui_serial'), true), button('go', t('ui_find_serial'), trace)),
       r ? h('div', { class: 'people' }, h('div', { class: 'fact' }, h('span', {}, r.serial), h('b', {}, r.label)), h('div', { class: 'fact' }, h('span', {}, t('serial_' + r.kind)), h('b', {}, r.name || '?')), h('div', { class: 'fact' }, h('span', {}, t('ui_date')), h('b', {}, r.date)),
@@ -255,7 +268,7 @@ function drawHud() {
 window.addEventListener('message', ({ data }) => {
   if (data.action === 'close') app.hidden = true
   if (data.action === 'open') {
-    Object.assign(S, { labels: data.labels, data: data.data, tab: 'work', people: null, confirm: null, busy: false, fields: {}, load: {}, trace: null })
+    Object.assign(S, { labels: data.labels, data: data.data, tab: 'work', people: null, confirm: null, busy: false, fields: {}, load: {}, boxes: {}, trace: null })
     app.hidden = false
     draw()
     app.querySelector('.view').scrollTop = 0
