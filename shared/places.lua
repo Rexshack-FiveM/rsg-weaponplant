@@ -29,7 +29,7 @@ Places = {
 
 -- Where goods go. desk: where people buy. drop: where the van is unloaded.
 Depots = {
-    store = { label = 'depot_store', desk = vector3(19.70, -1108.90, 28.80), drop = vector3(14.0, -1121.0, 28.8), classes = { civil = true, ammo = true } },
+    store = { label = 'depot_store', desk = vector3(19.70, -1108.90, 28.80), drop = vector3(14.0, -1121.0, 28.8), classes = { civil = true, ammo = true, part = true } },
     police = { label = 'depot_police', desk = vector3(453.21, -980.03, 29.69), drop = vector3(438.40, -1018.30, 28.0), classes = { police = true, ammo = true } },
     hunting = { label = 'depot_hunting', drop = vector3(-1704.0, 4662.0, 22.0), classes = { hunting = true } }, -- sold by the hunter of rsg-hunting
     export = { label = 'depot_export', drop = vector3(591.98, -2636.68, 5.08) },

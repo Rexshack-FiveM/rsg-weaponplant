@@ -82,7 +82,7 @@ end)
 ---------------------------------------------------------------- the desks
 local function price(g) return math.max(1, math.floor(Economy.Price('shop', g.price, g.item))) end
 local function officerPrice(g) return math.max(1, math.floor(Economy.Price('fare', math.floor(g.price * P.officer), 'cost'))) end
-local function group(g) return g.class == 'ammo' and 'ammo' or 'civil' end
+local function group(g) return (g.class == 'ammo' or g.class == 'part') and g.class or 'civil' end
 local function bought(cid, g) return W.day('buys')[cid .. ':' .. group(g)] or 0 end
 
 local function atDesk(src, name)
@@ -112,7 +112,8 @@ W.on('store', function(src)
     local now = os.time()
     return { ok = true, mode = 'store', imports = imports('store'),
         licence = { left = till > now and math.ceil((till - now) / 86400) or 0, blocked = blocked > now and math.ceil((blocked - now) / 86400) or nil, price = licencePrice(), days = L_.days },
-        left = { civil = math.max(0, L_.buyLimit.civil - (W.day('buys')[cid .. ':civil'] or 0)), ammo = math.max(0, L_.buyLimit.ammo - (W.day('buys')[cid .. ':ammo'] or 0)) },
+        left = { civil = math.max(0, L_.buyLimit.civil - (W.day('buys')[cid .. ':civil'] or 0)), ammo = math.max(0, L_.buyLimit.ammo - (W.day('buys')[cid .. ':ammo'] or 0)),
+            part = math.max(0, (L_.buyLimit.part or 0) - (W.day('buys')[cid .. ':part'] or 0)) },
         goods = shelf('store', function(row, g) row.price = price(g) end) }
 end)
 
@@ -186,7 +187,7 @@ W.on('storeBuy', function(src, item, shown, n)
     n = boxes(g, n)
     if not n then return fail('err_amount') end
     if licenceOf(cid) <= os.time() then return fail('err_licence') end
-    if bought(cid, g) + n > L_.buyLimit[group(g)] then return fail('err_buy_limit') end
+    if bought(cid, g) + n > (L_.buyLimit[group(g)] or 0) then return fail('err_buy_limit') end
     local cost = price(g)
     if cost ~= shown then return fail('err_price') end
     local ok, why = sell(src, 'store', g, cost, 'bank', 'sold', n)

@@ -81,3 +81,19 @@ The team can order metal and powder from the player owned import and export comp
 
 ## 1.2.0: several boxes at once
 Ammunition has a − and + at the sales desk and in the police armory, so several boxes can be bought in one go. It goes no higher than the stock, and at the sales desk no higher than what the player may still buy that day (`Config.Licence.buyLimit.ammo`). Weapons are still bought one at a time, each with its own serial number. A purchase of several boxes is one line in the history and in the Discord log.
+
+## 1.3.0: weapon parts
+
+The plant also makes parts for the gun workbench of rsg-inventory 2.24.0: they are sold to licence holders at the weapon desk in Ammu-Nation, at most 4 a day for each character (`Config.Licence.buyLimit.part`).
+
+| Part | Level | A day | Parts | Price |
+|---|---|---|---|---|
+| Weapon sight | 1 | 6 | 1 frame, 2 mechanisms | $1,200 |
+| Long range scope | 2 | 3 | 1 frame, 4 mechanisms | $1,800 |
+| Pistol suppressor | 1 | 6 | 1 barrel, 1 mechanism | $1,000 |
+| Rifle suppressor | 2 | 4 | 2 barrel, 2 mechanisms | $2,200 |
+| Shotgun suppressor | 2 | 3 | 2 barrel, 1 mechanism | $1,800 |
+| Extended pistol magazine | 1 | 8 | 1 metal, 1 mechanism | $500 |
+| Extended rifle magazine | 2 | 6 | 2 metal, 2 mechanisms | $900 |
+
+While nobody owns the plant, the state supplies 1 or 2 of each a day, like the weapons.

@@ -46,7 +46,7 @@ Config.Machines = {
 --   item     name in rsg-inventory; made from Config.Items when it does not exist
 --   enabled  false: this one cannot be made, sold or ordered
 --   class    'civil': sold to everybody with a weapon licence. 'police': only for the police armory and export. 'ammo': sold to licence holders and police.
---            'hunting': only for the hunting camp (rsg-hunting)
+--            'hunting': only for the hunting camp (rsg-hunting). 'part': weapon parts for the gun workbench, sold to licence holders
 --   level    plant level that is needed
 --   limit    how many can be made in one real day
 --   import   how many of them a sales desk gets from the state in one real day, while nobody owns the plant or nothing has been delivered for a while
@@ -76,6 +76,13 @@ Config.Goods = {
     { item = 'weapon_marksmanrifle',    class = 'police', level = 3, limit = 1,  import = 0, price = 9000, seconds = 35, needs = { barrel = 4, frame = 4, mech = 10 } },
     { item = 'weapon_combatmg',         class = 'police', level = 3, limit = 1,  import = 0, price = 14000, seconds = 40, needs = { barrel = 5, frame = 6, mech = 14 }, enabled = false },
     { item = 'weapon_heavysniper',      class = 'police', level = 3, limit = 1,  import = 0, price = 16000, seconds = 40, needs = { barrel = 6, frame = 6, mech = 14 }, enabled = false },
+    { item = 'at_scope',              class = 'part', level = 1, limit = 6, import = 2, price = 1200, seconds = 12, needs = { frame = 1, mech = 2 } },
+    { item = 'at_scope_long',         class = 'part', level = 2, limit = 3, import = 1, price = 1800, seconds = 15, needs = { frame = 1, mech = 4 } },
+    { item = 'at_suppressor',         class = 'part', level = 1, limit = 6, import = 1, price = 1000, seconds = 12, needs = { barrel = 1, mech = 1 } },
+    { item = 'at_suppressor_rifle',   class = 'part', level = 2, limit = 4, import = 1, price = 2200, seconds = 15, needs = { barrel = 2, mech = 2 } },
+    { item = 'at_suppressor_shotgun', class = 'part', level = 2, limit = 3, import = 1, price = 1800, seconds = 15, needs = { barrel = 2, mech = 1 } },
+    { item = 'at_magazine_pistol',    class = 'part', level = 1, limit = 8, import = 2, price = 500,  seconds = 10, needs = { metal = 1, mech = 1 } },
+    { item = 'at_magazine_rifle',     class = 'part', level = 2, limit = 6, import = 1, price = 900,  seconds = 12, needs = { metal = 2, mech = 2 } },
     { item = 'ammo_9',      count = 50, class = 'ammo',   level = 1, limit = 20, import = 5, price = 200,  seconds = 10, needs = { metal = 1, powder = 3 } },
     { item = 'ammo_45',     count = 30, class = 'ammo',   level = 1, limit = 20, import = 5, price = 210,  seconds = 10, needs = { metal = 1, powder = 3 } },
     { item = 'ammo_shell',  count = 20, class = 'ammo',   level = 2, limit = 15, import = 5, price = 200,  seconds = 10, needs = { metal = 1, powder = 4 } },
@@ -83,7 +90,7 @@ Config.Goods = {
     { item = 'ammo_556',    count = 30, class = 'ammo',   level = 3, limit = 15, import = 3, price = 240,  seconds = 10, needs = { metal = 1, powder = 4 }, police = true }, -- police: not sold to licence holders
 }
 
--- Item definitions, added to rsg-inventory when they are missing. Weights in grams, of the real weapons without ammunition.
+-- Item definitions, added to rsg-inventory when they are missing. The weapon parts are not here: rsg-inventory 2.24.0 brings them. Weights in grams, of the real weapons without ammunition.
 local function gun(label, weight, hash, ammo, clip, wear, text) return { label = label, weight = weight, stack = 1, description = text, weapon = { hash = hash, ammo = ammo, clip = clip, wear = wear } } end
 Config.Items = {
     weapon_snspistol = gun('SNS pistol', 600, 'WEAPON_SNSPISTOL', 'ammo_9', 6, 0.08),
@@ -119,7 +126,7 @@ Config.Items = {
 Config.Licence = {
     price = 1500, days = 30, maxDays = 60,
     revokeDays = 14,         -- after the police took it away, no new one for this long
-    buyLimit = { civil = 2, ammo = 8 }, -- weapons (or bombs) and boxes one character can buy in one real day
+    buyLimit = { civil = 2, ammo = 8, part = 4 }, -- weapons (or bombs), boxes and weapon parts one character can buy in one real day
 }
 Config.ImportAfterDays = 7   -- the state supplies the desks again when an owner delivered nothing for this many real days
 

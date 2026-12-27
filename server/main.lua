@@ -251,6 +251,9 @@ local function ensureItems()
         if def and not inv:Items(item) then
             local ok, err = inv:AddItemDefinition(item, def)
             if not ok then print(('^1[rsg-weaponplant] item %s was not added: %s^0'):format(item, tostring(err))) end
+        elseif not def and not inv:Items(item) then
+            print(('^3[rsg-weaponplant] %s cannot be made: rsg-inventory does not have this item (2.24.0 or newer adds the weapon parts)^0'):format(item))
+            W.goods[item] = nil
         end
     end
 end

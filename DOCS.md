@@ -105,3 +105,6 @@ The team can order metal and powder from the player owned import and export comp
 
 ## 1.2.0: several boxes at once
 Ammunition has a − and + at the sales desk and in the police armory, so several boxes can be bought in one go. It goes no higher than the stock, and at the sales desk no higher than what the player may still buy that day (`Config.Licence.buyLimit.ammo`). Weapons are still bought one at a time, each with its own serial number. A purchase of several boxes is one line in the history and in the Discord log.
+
+## 1.3.0: weapon parts
+New class `part` in `Config.Goods`: only the weapon desk (`Depots.store`) sells it, not the police armory or the buyer at the docks. The items come from rsg-inventory 2.24.0. With an older version, the console says which parts are missing and they cannot be made or bought. `Config.Licence.buyLimit.part` is the daily limit for one character.

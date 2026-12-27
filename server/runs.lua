@@ -75,7 +75,7 @@ local function contract()
     local E, n = Config.Export, W.day('contract')
     if not n._made then
         local options = {}
-        for _, g in ipairs(Config.Goods) do if W.goods[g.item] and g.level <= W.d.level and g.class ~= 'ammo' and g.class ~= 'hunting' then options[#options + 1] = g.item end end
+        for _, g in ipairs(Config.Goods) do if W.goods[g.item] and g.level <= W.d.level and g.class ~= 'ammo' and g.class ~= 'hunting' and g.class ~= 'part' then options[#options + 1] = g.item end end
         for _ = 1, math.min(E.kinds, #options) do n[table.remove(options, math.random(#options))] = E.each end
         n._made = 1
     end

@@ -197,9 +197,9 @@ function storePage(d) {
   const l = d.licence
   return [card(heading(t('ui_licence'), l.blocked ? t('err_licence_blocked', l.blocked) : l.left ? t('ui_licence_days', l.left) : t('ui_licence_none', l.days),
     l.left ? h('span', { class: 'chip good' }, t('ui_valid')) : null, sure('licence', l.left ? '' : 'go', money(l.price), t('ui_buy_sure', money(l.price)), () => act('licence', { price: l.price }), Boolean(l.blocked)))),
-  h('p', { class: 'help' }, t('ui_limits', d.left.civil, d.left.ammo), d.imports ? h('small', {}, t('ui_imports')) : null),
+  h('p', { class: 'help' }, t('ui_limits', d.left.civil, d.left.ammo, d.left.part), d.imports ? h('small', {}, t('ui_imports')) : null),
   card(list(d.goods).map((g) => {
-    const left = d.left[g.class === 'ammo' ? 'ammo' : 'civil'], [n, picker] = boxes(g, left)
+    const left = d.left[g.class === 'ammo' || g.class === 'part' ? g.class : 'civil'], [n, picker] = boxes(g, left)
     return h('div', { class: 'row' }, h('div', { class: g.stock ? 'name' : 'name off' }, several(g, n), h('small', {}, g.stock ? t('ui_in_stock', g.stock) : t('err_stock'))), picker,
       sure('b_' + g.item, 'go', money(g.price * n), t('ui_buy_sure', money(g.price * n)), () => act('storeBuy', { item: g.item, price: g.price, count: n }), !g.stock || !l.left || left < 1))
   }))]
