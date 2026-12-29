@@ -119,6 +119,7 @@
   "err_licence": "Necesitas una licencia de armas.",
   "err_licence_max": "Tu licencia no se puede ampliar más por ahora.",
   "err_licence_blocked": "La policía te retiró la licencia. Podrás pedirla de nuevo en %s días.",
+  "err_test_first": "Primero supera la prueba en un campo de tiro. Están detrás de las puertas en los Ammu-Nation de Pillbox Hill y Cypress Flats.",
   "err_wanted": "No mientras la policía te busque.",
   "err_buy_limit": "Hoy no puedes comprar más.",
   "err_police": "Solo para la policía.",

@@ -119,6 +119,7 @@
   "err_licence": "Você precisa de uma licença de armas.",
   "err_licence_max": "Sua licença não pode ser estendida mais agora.",
   "err_licence_blocked": "A polícia cassou sua licença. Você pode pedir outra em %s dias.",
+  "err_test_first": "Primeiro passe no teste em um estande de tiro. Os estandes ficam atrás das portas na Ammu-Nation em Pillbox Hill e Cypress Flats.",
   "err_wanted": "Não enquanto a polícia estiver te procurando.",
   "err_buy_limit": "Você não pode comprar mais hoje.",
   "err_police": "Somente para a polícia.",

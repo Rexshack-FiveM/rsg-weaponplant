@@ -125,6 +125,7 @@ Config.Items = {
 -- The weapon licence, bought at the sales desk in Ammu-Nation. Days are real days.
 Config.Licence = {
     price = 1500, days = 30, maxDays = 60,
+    needTest = true,         -- a first licence, and a new one after the police took it away, needs the test at the shooting range (rsg-range; not asked for while that is not running)
     revokeDays = 14,         -- after the police took it away, no new one for this long
     buyLimit = { civil = 2, ammo = 8, part = 4 }, -- weapons (or bombs), boxes and weapon parts one character can buy in one real day
 }

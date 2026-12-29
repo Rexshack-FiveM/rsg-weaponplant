@@ -65,8 +65,13 @@ end)
 
 ---------------------------------------------------------------- licences
 local function licenceOf(cid)
-    local r = MySQL.single.await('SELECT expires, blocked FROM rsg_weaponplant_licences WHERE citizenid = ?', { cid })
-    return r and tonumber(r.expires) or 0, r and tonumber(r.blocked) or 0
+    local r = MySQL.single.await('SELECT expires, blocked, passed FROM rsg_weaponplant_licences WHERE citizenid = ?', { cid })
+    return r and tonumber(r.expires) or 0, r and tonumber(r.blocked) or 0, r and tonumber(r.passed) or 0
+end
+-- Without the shooting range nobody could take the test, so then it is not asked for. Whoever has or had a licence keeps it without a test,
+-- until the police take it away: that sets both to 0.
+local function untested(expires, passed)
+    return L_.needTest and passed == 0 and expires == 0 and GetResourceState('rsg-range') == 'started'
 end
 local function licencePrice() return math.floor(Economy.Price('service', L_.price)) end
 local function wanted(src)
@@ -74,6 +79,63 @@ local function wanted(src)
     local ok, yes = pcall(function() return exports['rsg-police']:IsWanted(src) end)
     return ok and yes == true
 end
+local function daysTo(at) return math.max(0, math.ceil((at - os.time()) / 86400)) end
+-- What the desk and the shooting range show.
+local function licenceView(cid)
+    local till, blocked, passed = licenceOf(cid)
+    return { left = daysTo(till), blocked = blocked > os.time() and daysTo(blocked) or nil, tested = not untested(till, passed), price = licencePrice(), days = L_.days }
+end
+local issuing = {} -- [citizenid]: one request at a time, from the desk and the range together
+local function issue(src, cid, shown)
+    local till, blocked, passed = licenceOf(cid)
+    local now, cost = os.time(), licencePrice()
+    if blocked > now then return fail('err_licence_blocked', daysTo(blocked)) end
+    if untested(till, passed) then return fail('err_test_first') end
+    if wanted(src) then return fail('err_wanted') end
+    if cost ~= shown then return fail('err_price') end
+    till = math.max(till, now) + L_.days * 86400
+    if till > now + L_.maxDays * 86400 then return fail('err_licence_max') end
+    if not core:RemoveMoney(src, 'bank', cost, 'service:weapon_licence') then return fail('err_bank') end
+    local ok = pcall(MySQL.query.await, 'INSERT INTO rsg_weaponplant_licences (citizenid, name, expires) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), expires = VALUES(expires)', { cid, W.nameOf(src), till })
+    if not ok then
+        core:PayCharacter(cid, 'bank', cost, 'refund:weapon_licence')
+        return fail('err_generic')
+    end
+    Economy.Collect(cost, 'sales tax: weapon licence')
+    W.log(Config.LogLicence, 'licence', src, 'Weapon licence bought', 'info', { { name = 'Price', value = '$' .. cost } })
+    return { ok = true, msg = 'licence_bought', args = { daysTo(till) } }
+end
+local function buyLicence(src, cid, shown)
+    if issuing[cid] then return fail('err_wait') end
+    issuing[cid] = true
+    local ok, res = pcall(issue, src, cid, shown)
+    issuing[cid] = nil
+    if ok then return res end
+    print(('^1[rsg-weaponplant] licence failed: %s^0'):format(tostring(res)))
+    return fail('err_generic')
+end
+
+-- For the shooting range (rsg-range), which checks where the player is and whether they passed.
+local function forRange(src)
+    if GetInvokingResource() ~= 'rsg-range' or not W.ready then return end
+    return core:GetCitizenId(tonumber(src))
+end
+exports('GetLicence', function(src)
+    local cid = forRange(src)
+    return cid and licenceView(cid) or nil
+end)
+exports('BuyLicence', function(src, shown)
+    local cid = forRange(src)
+    return cid and buyLicence(tonumber(src), cid, shown) or fail('err_generic')
+end)
+-- passed = false (a staff command) also takes the licence away, so that the test can be taken again.
+exports('SetTested', function(src, passed)
+    local cid = forRange(src)
+    if not cid then return false end
+    if passed == false then MySQL.update.await('UPDATE rsg_weaponplant_licences SET passed = 0, expires = 0, blocked = 0 WHERE citizenid = ?', { cid })
+    else MySQL.query.await('INSERT INTO rsg_weaponplant_licences (citizenid, name, passed) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), passed = VALUES(passed)', { cid, W.nameOf(tonumber(src)), os.time() }) end
+    return true
+end)
 exports('HasLicence', function(src)
     local cid = core:GetCitizenId(tonumber(src))
     return cid ~= nil and licenceOf(cid) > os.time()
@@ -108,10 +170,7 @@ end
 W.on('store', function(src)
     local cid, err = atDesk(src, 'store')
     if not cid then return fail(err) end
-    local till, blocked = licenceOf(cid)
-    local now = os.time()
-    return { ok = true, mode = 'store', imports = imports('store'),
-        licence = { left = till > now and math.ceil((till - now) / 86400) or 0, blocked = blocked > now and math.ceil((blocked - now) / 86400) or nil, price = licencePrice(), days = L_.days },
+    return { ok = true, mode = 'store', imports = imports('store'), licence = licenceView(cid),
         left = { civil = math.max(0, L_.buyLimit.civil - (W.day('buys')[cid .. ':civil'] or 0)), ammo = math.max(0, L_.buyLimit.ammo - (W.day('buys')[cid .. ':ammo'] or 0)),
             part = math.max(0, (L_.buyLimit.part or 0) - (W.day('buys')[cid .. ':part'] or 0)) },
         goods = shelf('store', function(row, g) row.price = price(g) end) }
@@ -120,22 +179,7 @@ end)
 W.on('licence', function(src, shown)
     local cid, err = atDesk(src, 'store')
     if not cid then return fail(err) end
-    local till, blocked = licenceOf(cid)
-    local now, cost = os.time(), licencePrice()
-    if blocked > now then return fail('err_licence_blocked', math.ceil((blocked - now) / 86400)) end
-    if wanted(src) then return fail('err_wanted') end
-    if cost ~= shown then return fail('err_price') end
-    till = math.max(till, now) + L_.days * 86400
-    if till > now + L_.maxDays * 86400 then return fail('err_licence_max') end
-    if not core:RemoveMoney(src, 'bank', cost, 'service:weapon_licence') then return fail('err_bank') end
-    local ok = pcall(MySQL.query.await, 'INSERT INTO rsg_weaponplant_licences (citizenid, name, expires) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), expires = VALUES(expires)', { cid, W.nameOf(src), till })
-    if not ok then
-        core:PayCharacter(cid, 'bank', cost, 'refund:weapon_licence')
-        return fail('err_generic')
-    end
-    Economy.Collect(cost, 'sales tax: weapon licence')
-    W.log(Config.LogLicence, 'licence', src, 'Weapon licence bought', 'info', { { name = 'Price', value = '$' .. cost } })
-    return { ok = true, msg = 'licence_bought', args = { math.ceil((till - now) / 86400) } }
+    return buyLicence(src, cid, shown)
 end)
 
 -- Sells one weapon, or n boxes, from a desk. each is the price of one. Returns true, or nil and an error key.
@@ -281,7 +325,7 @@ W.on('revoke', function(src, code)
     if grade < P.orderGrade then return fail('err_grade') end
     local r, owner = trace(code)
     if not r or not r.licensed then return fail('err_no_licence') end
-    MySQL.update.await('UPDATE rsg_weaponplant_licences SET expires = 0, blocked = ? WHERE citizenid = ?', { os.time() + L_.revokeDays * 86400, owner })
+    MySQL.update.await('UPDATE rsg_weaponplant_licences SET expires = 0, passed = 0, blocked = ? WHERE citizenid = ?', { os.time() + L_.revokeDays * 86400, owner })
     W.notify(W.srcOf[owner], 'licence_revoked', 'warn', L_.revokeDays)
     W.log(Config.LogLicence, 'revoked', src, 'Weapon licence taken away', 'warn', { { name = 'Name', value = r.name }, { name = 'Serial', value = r.serial } })
     return { ok = true, msg = 'revoked', args = { r.name } }

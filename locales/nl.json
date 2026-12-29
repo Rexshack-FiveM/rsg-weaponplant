@@ -119,6 +119,7 @@
   "err_licence": "Hiervoor heb je een wapenvergunning nodig.",
   "err_licence_max": "Je vergunning kan nu niet verder worden verlengd.",
   "err_licence_blocked": "De politie heeft je vergunning ingetrokken. Je kunt over %s dagen een nieuwe aanvragen.",
+  "err_test_first": "Haal eerst de test op een schietbaan. De banen zijn achter de deuren in Ammu-Nation in Pillbox Hill en Cypress Flats.",
   "err_wanted": "Niet terwijl de politie je zoekt.",
   "err_buy_limit": "Je kunt hiervan vandaag niets meer kopen.",
   "err_police": "Alleen voor de politie.",

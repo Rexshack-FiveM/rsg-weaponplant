@@ -195,8 +195,8 @@ const several = (g, n) => named(g.count ? { ...g, count: g.count * n } : g)
 
 function storePage(d) {
   const l = d.licence
-  return [card(heading(t('ui_licence'), l.blocked ? t('err_licence_blocked', l.blocked) : l.left ? t('ui_licence_days', l.left) : t('ui_licence_none', l.days),
-    l.left ? h('span', { class: 'chip good' }, t('ui_valid')) : null, sure('licence', l.left ? '' : 'go', money(l.price), t('ui_buy_sure', money(l.price)), () => act('licence', { price: l.price }), Boolean(l.blocked)))),
+  return [card(heading(t('ui_licence'), l.blocked ? t('err_licence_blocked', l.blocked) : l.left ? t('ui_licence_days', l.left) : l.tested ? t('ui_licence_none', l.days) : t('err_test_first'),
+    l.left ? h('span', { class: 'chip good' }, t('ui_valid')) : null, sure('licence', l.left ? '' : 'go', money(l.price), t('ui_buy_sure', money(l.price)), () => act('licence', { price: l.price }), Boolean(l.blocked) || !l.tested))),
   h('p', { class: 'help' }, t('ui_limits', d.left.civil, d.left.ammo, d.left.part), d.imports ? h('small', {}, t('ui_imports')) : null),
   card(list(d.goods).map((g) => {
     const left = d.left[g.class === 'ammo' || g.class === 'part' ? g.class : 'civil'], [n, picker] = boxes(g, left)

@@ -264,6 +264,10 @@ MySQL.ready(function()
             for statement in (LoadResourceFile(RES, 'sql/rsg-weaponplant.sql') or ''):gmatch('[^;]+') do
                 if statement:find('CREATE') then MySQL.query.await(statement) end
             end
+            -- Since 1.4.0: when the character passed the test at the shooting range.
+            if (tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rsg_weaponplant_licences' AND COLUMN_NAME = 'passed'")) or 0) == 0 then
+                MySQL.query.await('ALTER TABLE rsg_weaponplant_licences ADD COLUMN passed INT UNSIGNED NOT NULL DEFAULT 0')
+            end
         end
         local r = MySQL.single.await('SELECT * FROM rsg_weaponplant WHERE id = 1')
         if not r then

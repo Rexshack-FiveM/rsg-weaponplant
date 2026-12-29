@@ -10,7 +10,7 @@ One player owns the only weapons plant of the server and makes every weapon that
 - **Work:** the lathe, mill and drill make barrels, frames and mechanisms. Weapons are put together at the assembly bench. Every weapon has its own recipe, a plant level and a daily limit, and can be switched off (`enabled = false` in `Config.Goods`).
 - **Deliveries by van** to the weapon desk in the Ammu-Nation at Pillbox Hill, the police armory, the hunting camp, and a buyer at the docks who wants a few weapons each day.
 - **Robbery:** a loaded van that stands still without a driver can be broken open. That is how heavy weapons reach criminals. The police and the team are told and see it on the map.
-- **Weapon licence:** $1,500 for 30 days at the weapon desk, not for people who are wanted. Licence holders can buy 2 weapons and 8 boxes of ammunition a day.
+- **Weapon licence:** $1,500 for 30 days at the weapon desk, not for people who are wanted. The first licence needs the test at the shooting range (rsg-range). Licence holders can buy 2 weapons and 8 boxes of ammunition a day.
 - **Serial numbers:** every weapon is registered to its buyer, also pistols from the gun shops. Officers trace a number at the armory desk or with `/traceserial`, and can take the licence away.
 - **State supplies:** while nobody owns the plant, or a desk got nothing for 7 days, it sells a small number each day, so nothing in the framework gets stuck without an owner.
 
@@ -97,3 +97,9 @@ The plant also makes parts for the gun workbench of rsg-inventory 2.24.0: they a
 | Extended rifle magazine | 2 | 6 | 2 metal, 2 mechanisms | $900 |
 
 While nobody owns the plant, the state supplies 1 or 2 of each a day, like the weapons.
+
+## 1.4.0: a test for the weapon licence
+- With rsg-range running, a character needs to pass the test at the shooting range before the first licence. After that the licence can be bought at this desk or at the range.
+- Whoever has a licence, or had one that ran out, needs no test.
+- When the police take a licence away, the test has to be passed again after the 14 days.
+- `Config.Licence.needTest = false` turns the test off. It is also not asked for while rsg-range is not running.

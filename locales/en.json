@@ -119,6 +119,7 @@
   "err_licence": "You need a weapon licence for this.",
   "err_licence_max": "Your licence cannot be made any longer right now.",
   "err_licence_blocked": "The police took your licence away. You can apply again in %s days.",
+  "err_test_first": "Pass the test at a shooting range first. The ranges are behind the doors in Ammu-Nation at Pillbox Hill and Cypress Flats.",
   "err_wanted": "Not while the police are looking for you.",
   "err_buy_limit": "You cannot buy more of this today.",
   "err_police": "Only for the police.",

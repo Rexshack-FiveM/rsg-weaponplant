@@ -119,6 +119,7 @@
   "err_licence": "Ai nevoie de permis de armă.",
   "err_licence_max": "Permisul nu mai poate fi prelungit acum.",
   "err_licence_blocked": "Poliția ți-a retras permisul. Poți cere altul peste %s zile.",
+  "err_test_first": "Treci mai întâi testul la un poligon de tragere. Poligoanele sunt în spatele ușilor din Ammu-Nation, în Pillbox Hill și Cypress Flats.",
   "err_wanted": "Nu cât timp te caută poliția.",
   "err_buy_limit": "Azi nu mai poți cumpăra.",
   "err_police": "Doar pentru poliție.",

@@ -119,6 +119,7 @@
   "err_licence": "Dafür brauchst du eine Waffenlizenz.",
   "err_licence_max": "Deine Lizenz kann gerade nicht weiter verlängert werden.",
   "err_licence_blocked": "Die Polizei hat dir die Lizenz entzogen. Neuer Antrag in %s Tagen.",
+  "err_test_first": "Bestehe zuerst die Prüfung an einem Schießstand. Die Stände sind hinter den Türen im Ammu-Nation in Pillbox Hill und Cypress Flats.",
   "err_wanted": "Nicht, solange die Polizei dich sucht.",
   "err_buy_limit": "Davon kannst du heute nichts mehr kaufen.",
   "err_police": "Nur für die Polizei.",

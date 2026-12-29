@@ -70,6 +70,7 @@ Anybody except the team, police and medics. One officer has to be on duty (`Conf
 ## Exports (server)
 - `GetOwner()`: citizen id or nil. `GetRole(src)`: `owner`, `team` or nil.
 - `HasLicence(src)`: valid weapon licence. Reads the database, so call it from a thread.
+- `GetLicence(src)`, `BuyLicence(src, price)` and `SetTested(src, passed)`: for rsg-range only. They read the database too.
 - `Stock('hunting', item)` and `Sell('hunting', src, item, price, account)`: for rsg-hunting only.
 - `GetTaken()`, `TakeBack(key, owner)`: for the Properties tab of rsg-admin.
 
@@ -108,3 +109,6 @@ Ammunition has a − and + at the sales desk and in the police armory, so severa
 
 ## 1.3.0: weapon parts
 New class `part` in `Config.Goods`: only the weapon desk (`Depots.store`) sells it, not the police armory or the buyer at the docks. The items come from rsg-inventory 2.24.0. With an older version, the console says which parts are missing and they cannot be made or bought. `Config.Licence.buyLimit.part` is the daily limit for one character.
+
+## 1.4.0: a test for the weapon licence
+`rsg_weaponplant_licences` has a new column `passed`: when the character passed the test at the shooting range (added on start). A licence is refused with `err_test_first` when `Config.Licence.needTest` is on, rsg-range is running, `passed` is 0 and there was never a licence (`expires` is 0). Taking a licence away sets both to 0, so the test is needed again. Licences from before this version stay as they are. Desk and range use the same function to sell a licence, one request at a time for each character.

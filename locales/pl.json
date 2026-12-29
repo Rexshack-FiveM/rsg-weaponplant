@@ -119,6 +119,7 @@
   "err_licence": "Potrzebujesz licencji na broń.",
   "err_licence_max": "Teraz nie można bardziej przedłużyć licencji.",
   "err_licence_blocked": "Policja odebrała ci licencję. Nowy wniosek możliwy za %s dni.",
+  "err_test_first": "Najpierw zdaj test na strzelnicy. Strzelnice są za drzwiami w Ammu-Nation na Pillbox Hill i Cypress Flats.",
   "err_wanted": "Nie, gdy szuka cię policja.",
   "err_buy_limit": "Dziś nie możesz kupić więcej.",
   "err_police": "Tylko dla policji.",

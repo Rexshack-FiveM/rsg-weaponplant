@@ -119,6 +119,7 @@
   "err_licence": "Il vous faut un permis d'arme.",
   "err_licence_max": "Votre permis ne peut pas être prolongé davantage pour l'instant.",
   "err_licence_blocked": "La police a retiré votre permis. Nouvelle demande possible dans %s jours.",
+  "err_test_first": "Réussissez d'abord l'épreuve dans un stand de tir. Les stands sont derrière les portes des Ammu-Nation de Pillbox Hill et Cypress Flats.",
   "err_wanted": "Pas tant que la police vous recherche.",
   "err_buy_limit": "Vous ne pouvez plus en acheter aujourd'hui.",
   "err_police": "Réservé à la police.",
