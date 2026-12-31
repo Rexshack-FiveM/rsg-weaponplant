@@ -103,3 +103,6 @@ While nobody owns the plant, the state supplies 1 or 2 of each a day, like the w
 - Whoever has a licence, or had one that ran out, needs no test.
 - When the police take a licence away, the test has to be passed again after the 14 days.
 - `Config.Licence.needTest = false` turns the test off. It is also not asked for while rsg-range is not running.
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
