@@ -166,8 +166,10 @@ Config.Reputation = { delivery = { citizen = 2 }, robbery = { street = 3, citize
 
 Config.Blips = {
     plant = { sprite = 557, colour = 2, scale = 0.8 }, sale = { sprite = 557, colour = 4, scale = 0.7 },
+    owned = { sprite = 557, colour = 0, scale = 0.7 }, -- for people who do not work there, once it has an owner. false for none
     desk = { sprite = 110, colour = 5, scale = 0.7 },
 }
+Config.BlipOwner = '%s (%s)' -- name on the map once it has an owner: the business, then the owner. false leaves the owner out
 Config.TraceCommand = 'traceserial' -- for officers: /traceserial [serial] (false for none)
 
 Config.Ace = 'rsg.admin'     -- permission for the staff command

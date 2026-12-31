@@ -94,6 +94,10 @@ local function blip(at, look, text, short)
     EndTextCommandSetBlipName(b)
     return b
 end
+-- The name on the map of a business with an owner.
+local function named(label, owner)
+    return Config.BlipOwner and owner and Config.BlipOwner:format(label, (owner:gsub('~', ''))) or label
+end
 local function drop(list, k)
     if list[k] and DoesBlipExist(list[k]) then RemoveBlip(list[k]) end
     list[k] = nil
@@ -101,10 +105,11 @@ end
 
 RegisterNetEvent('rsg-weaponplant:client:mine', function(m)
     C.role, C.owned = m.role, m.owned
-    for _, k in ipairs({ 'plant', 'sale', 'desk' }) do drop(blips, k) end
+    for _, k in ipairs({ 'plant', 'owned', 'sale', 'desk' }) do drop(blips, k) end
     if m.owned == nil then return end -- back at the character screen
     local B = Config.Blips
-    if C.role and B.plant then blips.plant = blip(Places.door, B.plant, L('plant_name'), true)
+    if C.role and B.plant then blips.plant = blip(Places.door, B.plant, named(L('plant_name'), m.owner), true)
+    elseif C.owned and B.owned then blips.owned = blip(Places.door, B.owned, named(L('plant_name'), m.owner), true)
     elseif not C.owned and B.sale then blips.sale = blip(Places.door, B.sale, L('blip_sale'), true) end
     if B.desk then blips.desk = blip(Depots.store.desk, B.desk, L('blip_store'), true) end
 end)

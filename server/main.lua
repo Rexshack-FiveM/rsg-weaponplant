@@ -192,7 +192,7 @@ function W.release()
 end
 
 ---------------------------------------------------------------- players
-function W.sendMine(src) TriggerClientEvent('rsg-weaponplant:client:mine', src, { role = W.role(core:GetCitizenId(src)), owned = W.owned() }) end
+function W.sendMine(src) TriggerClientEvent('rsg-weaponplant:client:mine', src, { role = W.role(core:GetCitizenId(src)), owned = W.owned(), owner = W.owned() and W.ownerName or nil }) end
 local function arrived(src)
     local cid = core:GetCitizenId(src)
     if not cid then return end

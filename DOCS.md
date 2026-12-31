@@ -90,6 +90,9 @@ Logged: buying, selling, upgrades and team (`Config.LogOwner`), the safe and ord
 ## 1.1.0: import and export company
 The team can order metal and powder from the player owned import and export company (rsg-importexport) with their phone, paid from the safe of the plant. New server exports for that resource only: `SupplyInfo`, `SupplyPay`, `SupplyBack` and `SupplyArrive`.
 
+## Owner on the map (1.5.0)
+The icon on the map shows who owns the business: Weapons plant (Mia Jones). It changes for everybody online as soon as it is bought, sold or taken back. Everybody sees the plant now once it has an owner (`Config.Blips.owned`, false for none); before, only the people who work there did. `Config.BlipOwner` sets how it is written; `false` leaves the owner out. The server sends the name saved with the purchase (`owner_name`). Not tested in game yet.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
